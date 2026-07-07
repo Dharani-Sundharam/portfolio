@@ -142,6 +142,30 @@
       "url": "https://github.com/Dharani-Sundharam/Hearing-Aid.git",
       "stars": 20,
       "language": "C / C++"
+    },
+    {
+      "id": 8,
+      "name": "Sobel AR Pipeline",
+      "title": "Sci-Fi HUD AR Edge Pipeline — Tang Nano 4K",
+      "description": "A real-time Sci-Fi HUD hardware edge-detection pipeline for the Sipeed Tang Nano 4K FPGA. Processes a live OV2640 camera feed with zero DSP multipliers and outputs neon-colored AR overlay via HDMI at 10-clock latency.",
+      "detail": "Built a 4-stage pipelined datapath achieving 640x480 real-time video processing at ~24MHz pixel clock with only 10 clock cycles of total latency. Features multiplier-free Gaussian blur using bit-shifts, directional Sobel edge detection with magnitude-comparison angle quantization (no atan2), Non-Maximum Suppression for razor-sharp 1-pixel edges, and an RGB565 palette mapper that colorizes edges by direction — Red (Vertical), Blue (Horizontal), Green (Diagonal). All convolutions are implemented with adder trees; 0 DSP macros used.",
+      "tech": [
+        "Verilog",
+        "FPGA",
+        "Gowin EDA",
+        "Tang Nano 4K",
+        "HDMI",
+        "OV2640"
+      ],
+      "color": "#22d3ee",
+      "meta": "Digital Design · Computer Vision",
+      "images": [
+        "/images/projects/sobel1.jpeg",
+        "/images/projects/sobel2.jpeg"
+      ],
+      "url": "https://github.com/Dharani-Sundharam/sobel_pipeline.git",
+      "stars": 10,
+      "language": "Verilog"
     }
   ]
 }
