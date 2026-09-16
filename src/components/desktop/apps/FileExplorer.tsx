@@ -71,7 +71,7 @@ function DriveTile({ node, onOpen }: { node: FsNode; onOpen: () => void }) {
   return (
     <button
       onDoubleClick={onOpen}
-      className="flex items-center gap-3 w-full max-w-[320px] p-2 rounded border border-transparent hover:border-[#dcebfb] hover:bg-[#eaf3fd] text-left"
+      className="flex items-center gap-3 w-full max-w-[360px] p-2.5 rounded-lg border border-transparent hover:border-[#b8d8f8] hover:bg-[#e8f2fd] hover:shadow-[0_2px_6px_rgba(56,189,248,0.08)] text-left transition-all"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={node.icon ?? ICON.computer} alt="" className="w-10 h-10 shrink-0" />
@@ -79,9 +79,9 @@ function DriveTile({ node, onOpen }: { node: FsNode; onOpen: () => void }) {
         <div className="text-[12px] text-slate-700 truncate">{node.name}</div>
         {node.total ? (
           <>
-            <div className="mt-1 h-3 rounded-sm bg-slate-200 border border-slate-300 overflow-hidden">
+            <div className="mt-1 h-3 rounded-sm bg-slate-100 border border-slate-200 overflow-hidden shadow-[inset_0_1px_1px_rgba(0,0,0,0.06)]">
               <div
-                className={`h-full ${low ? 'bg-gradient-to-b from-[#ff9a8b] to-[#e23b3b]' : 'bg-gradient-to-b from-[#bce6ff] to-[#3f97e0]'}`}
+                className={`h-full rounded-sm ${low ? 'bg-gradient-to-b from-[#ff9a8b] to-[#e23b3b]' : 'bg-gradient-to-b from-[#6bb8f0] to-[#2a7fc9]'}`}
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -120,7 +120,7 @@ export default function FileExplorer({
   return (
     <div className="absolute inset-0 flex flex-col bg-white font-win7 text-slate-800">
       {/* toolbar / address bar */}
-      <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 text-[12px]">
+      <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 text-[12px] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <button
           onClick={() => setPath((p) => (p.length > 1 ? p.slice(0, -1) : p))}
           disabled={path.length <= 1}

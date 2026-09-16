@@ -3,11 +3,11 @@
 // The Recycle Bin is "empty" — everything here has already been learned from / fixed.
 const ITEMS = [
   { name: 'impostor_syndrome.exe', note: 'deleted — turns out I do belong here', date: 'Origin date unknown' },
-  { name: 'bug_#42.log', note: 'solved at 3 AM ☕', date: 'Friday' },
+  { name: 'bug_#42.log', note: 'solved at 3 AM — coffee powered', date: 'Friday' },
   { name: 'self_doubt.tmp', note: 'cleared', date: 'Every Monday' },
   { name: 'old_portfolio.psd', note: 'replaced by this whole OS', date: 'Last month' },
   { name: 'segfault.core', note: 'fixed (it was a pointer — it always is)', date: '2 AM' },
-  { name: 'mistakes/', note: 'being learned from…', date: 'Ongoing' },
+  { name: 'mistakes/', note: 'being learned from...', date: 'Ongoing' },
 ]
 
 export default function RecycleBin() {
@@ -44,7 +44,7 @@ export default function RecycleBin() {
 
       {/* status bar */}
       <div className="px-3 py-1.5 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 italic">
-        This Recycle Bin is empty — nothing left to recover. It all turned into lessons. 🌱
+        This Recycle Bin is empty — nothing left to recover. It all turned into lessons.
       </div>
     </div>
   )

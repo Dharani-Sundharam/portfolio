@@ -143,8 +143,8 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
       case 'ctf':
       case 'htb':
         out = [
-          { text: '🚩 Top 10 CTF player in India', tone: 'accent' },
-          { text: '🌐 Top 100 Global on Hack The Box' },
+          { text: '# Top 10 CTF player in India', tone: 'accent' },
+          { text: '# Top 100 Global on Hack The Box' },
         ]
         break
       case 'resume':
@@ -184,7 +184,7 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
         out = ['Projects', 'Dharani_CV.pdf', 'Skills', 'About.txt', 'Contact'].map((t) => ({ text: '  ' + t }))
         break
       case 'sudo':
-        out = [{ text: 'dharani is not in the sudoers file. This incident will be reported. 😏', tone: 'warn' }]
+        out = [{ text: 'dharani is not in the sudoers file. This incident will be reported.', tone: 'warn' }]
         break
       case 'cls':
       case 'clear':
@@ -280,7 +280,7 @@ function neofetch(): Line[] {
     'shell    : cmd.exe',
     `skills   : ${P.skills.length} installed`,
     `projects : ${PROJECTS.length} shipped`,
-    'CTF      : Top 10 India · Top 100 HTB',
+    'CTF      : Top 10 India - Top 100 HTB',
   ]
   const rows = Math.max(art.length, info.length)
   const out: Line[] = []

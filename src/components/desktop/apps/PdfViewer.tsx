@@ -19,17 +19,17 @@ export default function PdfViewer({
           <a
             href={src}
             download={download}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium text-white bg-gradient-to-b from-[#6cb1ec] to-[#2f80c0] border border-[#2a6ba3] shadow-sm hover:brightness-105 active:brightness-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium text-white bg-gradient-to-b from-[#5ba3e0] to-[#2f80c0] border border-[#2a6ba3] shadow-sm hover:brightness-105 active:brightness-95 transition-all"
           >
-            ⤓ Download
+            Download
           </a>
           <a
             href={src}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-slate-700 bg-gradient-to-b from-white to-slate-100 border border-slate-300 hover:from-slate-50 hover:to-slate-200"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-slate-700 bg-gradient-to-b from-white to-slate-100 border border-slate-300 hover:from-slate-50 hover:to-slate-200 transition-all"
           >
-            ↗ Open in tab
+            Open in tab
           </a>
         </div>
       </div>

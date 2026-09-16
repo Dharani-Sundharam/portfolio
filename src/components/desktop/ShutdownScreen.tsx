@@ -43,29 +43,29 @@ export default function ShutdownScreen({
   if (phase === 'confirm') {
     return (
       <div
-        className="fixed inset-0 z-[300] flex items-center justify-center bg-black/45 win7-cursor"
+        className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 backdrop-blur-sm win7-cursor"
         onMouseDown={onCancel}
       >
         <div className="win7" onMouseDown={(e) => e.stopPropagation()}>
-          <div className="window active animate-win-pop-in" style={{ width: 460 }}>
-            <div className="title-bar">
+          <div className="window active animate-win-pop-in shadow-[0_16px_60px_rgba(0,0,0,0.5)]" style={{ width: 460 }}>
+            <div className="title-bar aero-title">
               <div className="title-bar-text">Shut Down DharaniOS</div>
               <div className="title-bar-controls">
                 <button aria-label="Close" onClick={onCancel} />
               </div>
             </div>
-            <div className="window-body has-space">
+            <div className="window-body has-space bg-gradient-to-b from-white to-slate-50">
               <div className="flex gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/profile_pic.png"
                   alt="Dharani"
-                  className="w-14 h-14 shrink-0 rounded-full object-cover border border-slate-300 shadow-sm"
+                  className="w-14 h-14 shrink-0 rounded-full object-cover border-2 border-slate-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
                 />
                 <div className="font-win7 text-[13px] text-slate-800 leading-relaxed">
-                  <p className="font-semibold mb-1">Thanks for exploring my portfolio! 🙏</p>
-                  <p>
-                    Before you go — please <b>follow me on GitHub</b> and ⭐ <b>star</b> the projects you
+                  <p className="font-semibold mb-1 text-slate-900">Thanks for exploring my portfolio!</p>
+                  <p className="text-slate-600">
+                    Before you go — please <b className="text-slate-800">follow me on GitHub</b> and <b className="text-slate-800">star</b> the projects you
                     liked. It genuinely helps a student out!
                   </p>
                 </div>
@@ -84,7 +84,7 @@ export default function ShutdownScreen({
                     onClick={() => open(`${github}?tab=repositories`)}
                     className="flex-1 inline-flex items-center justify-center gap-1.5"
                   >
-                    ⭐ Star repos
+                    Star repos
                   </button>
                 </div>
                 <div className="mt-3 pt-3 border-t border-slate-200 flex justify-end gap-2">

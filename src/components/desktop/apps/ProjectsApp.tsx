@@ -61,9 +61,9 @@ export function ProjectsFolder({
   const [sel, setSel] = useState<number | null>(null)
 
   return (
-    <div className="absolute inset-0 flex flex-col bg-white font-win7 text-slate-800">
+    <div className="absolute inset-0 flex flex-col bg-gradient-to-br from-white to-slate-50 font-win7 text-slate-800">
       {/* address / breadcrumb bar */}
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 text-[12px] text-slate-600">
+      <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 text-[12px] text-slate-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/win7/icons/computer.png" alt="" className="w-4 h-4" />
         <span className="text-slate-400">Computer ▸</span>
@@ -73,8 +73,8 @@ export function ProjectsFolder({
 
       {/* icon grid */}
       <div
-        className="flex-1 overflow-auto p-3 grid gap-1.5 content-start"
-        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(98px, 1fr))' }}
+        className="flex-1 overflow-auto p-3 grid gap-2 content-start"
+        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}
         onClick={() => setSel(null)}
       >
         {projects.map((p) => (
@@ -85,14 +85,14 @@ export function ProjectsFolder({
               setSel(p.id)
             }}
             onDoubleClick={() => onOpen(p)}
-            className={`flex flex-col items-center gap-1 p-2 rounded border outline-none transition-colors ${
+            className={`flex flex-col items-center gap-1.5 p-2.5 rounded-lg border outline-none transition-all ${
               sel === p.id
-                ? 'border-[#bcdcfb] bg-[#cfe5fd]'
-                : 'border-transparent hover:border-[#dcebfb] hover:bg-[#eaf3fd]'
+                ? 'border-[#a8d0f8] bg-[#d0e8fd] shadow-[0_0_0_1px_rgba(56,189,248,0.2)]'
+                : 'border-transparent hover:border-[#cce0f5] hover:bg-[#e8f2fd] hover:shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FOLDER} alt="" draggable={false} className="w-12 h-12" />
+            <img src={FOLDER} alt="" draggable={false} className="w-12 h-12 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" />
             <span className="text-[12px] leading-tight text-center text-slate-700">{p.name}</span>
           </button>
         ))}
@@ -107,7 +107,7 @@ function GitHubButton({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-[12px] font-medium text-white bg-[#24292f] hover:bg-[#32383f] border border-[#1b1f24] shadow-sm"
+      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-[12px] font-medium text-white bg-[#24292f] hover:bg-[#32383f] border border-[#1b1f24] shadow-sm hover:shadow-[0_2px_8px_rgba(0,0,0,0.3)] hover:-translate-y-0.5 transition-all"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={GITHUB} alt="" className="w-4 h-4 invert" />
@@ -123,12 +123,12 @@ function Presentation({ project }: { project: Project }) {
   if (images.length === 0) {
     return (
       <div
-        className="relative h-[150px] shrink-0 flex items-end p-3"
+        className="relative h-[160px] shrink-0 flex items-end p-4"
         style={{ background: `linear-gradient(135deg, ${project.color}, #0b1220)` }}
       >
         <div>
-          <div className="text-[10px] text-white/75">{project.meta}</div>
-          <h2 className="text-[15px] font-semibold text-white">{project.title}</h2>
+          <div className="text-[10px] text-white/60 tracking-wide uppercase">{project.meta}</div>
+          <h2 className="text-[16px] font-bold text-white leading-tight mt-0.5">{project.title}</h2>
         </div>
       </div>
     )
@@ -136,7 +136,7 @@ function Presentation({ project }: { project: Project }) {
   const prev = () => setI((n) => (n - 1 + images.length) % images.length)
   const next = () => setI((n) => (n + 1) % images.length)
   return (
-    <div className="relative h-[200px] shrink-0 bg-slate-900 flex items-center justify-center overflow-hidden">
+    <div className="relative h-[220px] shrink-0 bg-slate-900 flex items-center justify-center overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={images[i]} alt={project.name} className="max-h-full max-w-full object-contain" />
 
@@ -170,11 +170,11 @@ function Presentation({ project }: { project: Project }) {
       )}
 
       {/* title scrim */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pt-6 pb-2.5 pointer-events-none">
-        <div className="text-[10px] text-white/75">
-          {project.meta} · {project.language} · ★ {project.stars}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pt-8 pb-3 pointer-events-none">
+        <div className="text-[10px] text-white/60 tracking-wide">
+          {project.meta}  ·  {project.language}  ·  {project.stars} stars
         </div>
-        <h2 className="text-[15px] font-semibold text-white leading-tight">{project.title}</h2>
+        <h2 className="text-[15px] font-bold text-white leading-tight mt-0.5">{project.title}</h2>
       </div>
     </div>
   )
@@ -261,15 +261,15 @@ export function ProjectDetail({ project }: { project: Project }) {
   const hasRepo = !!parseRepo(project.url)
 
   const tabCls = (active: boolean) =>
-    `px-3 py-1.5 -mb-px border-b-2 ${active ? 'border-sky-500 text-slate-800 font-medium' : 'border-transparent text-slate-500 hover:text-slate-700'}`
+    `px-3 py-1.5 -mb-px border-b-2 text-[12px] ${active ? 'border-sky-500 text-slate-800 font-medium' : 'border-transparent text-slate-500 hover:text-slate-700 transition-colors'}`
 
   return (
     <div className="absolute inset-0 flex flex-col bg-white font-win7 text-slate-800">
-      {/* image presentation (slideshow) */}
+      {/* image presentation */}
       <Presentation project={project} />
 
       {/* tabs */}
-      <div className="flex gap-1 px-3 pt-1.5 border-b border-slate-200 text-[12px] shrink-0">
+      <div className="flex gap-1 px-3 pt-1.5 border-b border-slate-200 text-[12px] shrink-0 bg-gradient-to-b from-white to-slate-50">
         <button onClick={() => setTab('overview')} className={tabCls(tab === 'overview')}>
           Overview
         </button>
@@ -284,16 +284,16 @@ export function ProjectDetail({ project }: { project: Project }) {
       </div>
 
       {/* content */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-4 bg-gradient-to-b from-white to-slate-50/50">
         {tab === 'overview' ? (
           <>
-            <p className="text-[13px] leading-relaxed">{project.description}</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-slate-600">{project.detail}</p>
+            <p className="text-[13px] leading-relaxed text-slate-700">{project.description}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-slate-500">{project.detail}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {project.tech.map((t) => (
                 <span
                   key={t}
-                  className="px-2 py-0.5 text-[11px] rounded-full text-slate-600 bg-slate-100 border border-slate-200"
+                  className="px-2.5 py-0.5 text-[11px] rounded-full text-slate-600 bg-slate-100 border border-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
                 >
                   {t}
                 </span>

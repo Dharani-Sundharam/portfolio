@@ -88,7 +88,7 @@ export default function Browser() {
       </div>
 
       {/* status bar */}
-      <div className="px-2 py-0.5 border-t border-slate-200 bg-slate-50 text-[10px] text-slate-400">
+      <div className="px-2 py-0.5 border-t border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100 text-[10px] text-slate-400">
         {TITLES[page]} — DharaniOS Internet
       </div>
     </div>
@@ -118,13 +118,23 @@ function NavBtn({
   )
 }
 
-function Tile({ onClick, emoji, label }: { onClick: () => void; emoji: string; label: string }) {
+const HOME_TILES: { label: string; icon: string; page: Page | null }[] = [
+  { label: 'About Me', icon: '/win7/icons/computer.png', page: 'about' },
+  { label: 'My Projects', icon: '/win7/icons/folder.png', page: 'projects' },
+  { label: 'My Feed', icon: '/win7/icons/txt.png', page: 'feed' },
+  { label: 'GitHub', icon: '/win7/icons/github.png', page: null },
+  { label: 'LinkedIn', icon: '/win7/icons/linkedin.png', page: null },
+  { label: 'Email', icon: '/images/google.png', page: null },
+]
+
+function Tile({ onClick, icon, label }: { onClick: () => void; icon: string; label: string }) {
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:shadow-md transition"
+      className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:shadow-md hover:-translate-y-0.5 transition-all"
     >
-      <span className="text-2xl leading-none">{emoji}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={icon} alt="" className="w-8 h-8" />
       <span className="text-[12px] font-medium text-slate-700">{label}</span>
     </button>
   )
@@ -133,14 +143,14 @@ function Tile({ onClick, emoji, label }: { onClick: () => void; emoji: string; l
 function Home({ onNav, onSearch }: { onNav: (p: Page) => void; onSearch: (q: string) => void }) {
   const [q, setQ] = useState('')
   return (
-    <div className="min-h-full bg-gradient-to-b from-[#e8f3ff] to-white p-6 text-center">
+    <div className="min-h-full bg-gradient-to-b from-[#e8f3ff] via-white to-white p-6 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={P.profile.avatar}
         alt={P.profile.name}
-        className="w-20 h-20 rounded-full object-cover mx-auto border-2 border-white shadow-md"
+        className="w-20 h-20 rounded-full object-cover mx-auto border-2 border-white shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
       />
-      <h1 className="mt-2 text-[20px] font-bold text-slate-800">{P.profile.name}</h1>
+      <h1 className="mt-2 text-[22px] font-bold text-slate-800">{P.profile.name}</h1>
       <p className="text-[12px] text-slate-500">{P.profile.role}</p>
 
       <form
@@ -153,21 +163,24 @@ function Home({ onNav, onSearch }: { onNav: (p: Page) => void; onSearch: (q: str
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search Google or type a site…"
-          className="flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-[13px] outline-none focus:ring-2 focus:ring-sky-300"
+          placeholder="Search Google or type a site..."
+          className="flex-1 rounded-full border border-slate-200 px-4 py-1.5 text-[13px] outline-none focus:ring-2 focus:ring-sky-300 focus:border-sky-300 transition-all"
         />
-        <button className="px-4 rounded-full text-[12px] text-white bg-gradient-to-b from-[#6cb1ec] to-[#2f80c0] border border-[#2a6ba3]">
+        <button className="px-4 rounded-full text-[12px] text-white bg-gradient-to-b from-[#5ba3e0] to-[#2f80c0] border border-[#2a6ba3] hover:brightness-105 active:brightness-95 transition-all">
           Search
         </button>
       </form>
 
       <div className="mt-6 grid grid-cols-3 gap-3 max-w-lg mx-auto">
-        <Tile emoji="🙋" label="About Me" onClick={() => onNav('about')} />
-        <Tile emoji="📁" label="My Projects" onClick={() => onNav('projects')} />
-        <Tile emoji="📰" label="My Feed" onClick={() => onNav('feed')} />
-        <Tile emoji="🐙" label="GitHub" onClick={() => openExternal(SOCIAL.github)} />
-        <Tile emoji="💼" label="LinkedIn" onClick={() => openExternal(SOCIAL.linkedin)} />
-        <Tile emoji="✉️" label="Email" onClick={() => openExternal(`mailto:${SOCIAL.email}`)} />
+        {HOME_TILES.map((tile) => {
+          const navTo = tile.page
+          const onClick = navTo ? () => onNav(navTo) : () => {
+            if (tile.label === 'GitHub') openExternal(SOCIAL.github)
+            else if (tile.label === 'LinkedIn') openExternal(SOCIAL.linkedin)
+            else if (tile.label === 'Email') openExternal(`mailto:${SOCIAL.email}`)
+          }
+          return <Tile key={tile.label} icon={tile.icon} label={tile.label} onClick={onClick} />
+        })}
       </div>
     </div>
   )
@@ -177,34 +190,40 @@ function About() {
   const exp = P.experience[0]
   return (
     <div className="max-w-2xl mx-auto p-6 text-slate-700">
-      <h1 className="text-[20px] font-bold text-slate-800">About Me</h1>
-      <p className="text-[12px] text-sky-700">{P.profile.tagline}</p>
-      <p className="mt-3 text-[13px] leading-relaxed">{P.profile.bio}</p>
+      <h1 className="text-[22px] font-bold text-slate-800">About Me</h1>
+      <p className="text-[12px] text-sky-700 font-medium">{P.profile.tagline}</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-slate-600">{P.profile.bio}</p>
 
-      <h2 className="mt-5 text-[14px] font-semibold text-slate-800">Education</h2>
-      {P.education.map((e) => (
-        <div key={e.id} className="text-[12px] mt-1">
-          <b>{e.degree}</b> — {e.school} <span className="text-slate-400">({e.date})</span>
-        </div>
-      ))}
-
-      <h2 className="mt-5 text-[14px] font-semibold text-slate-800">Experience</h2>
-      <div className="text-[12px] mt-1">
-        <b>{exp.role}</b> @ {exp.company}
+      <div className="mt-5 p-3 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50">
+        <h2 className="text-[14px] font-semibold text-slate-800">Education</h2>
+        {P.education.map((e) => (
+          <div key={e.id} className="text-[12px] mt-1">
+            <b className="text-slate-700">{e.degree}</b> — {e.school} <span className="text-slate-400">({e.date})</span>
+          </div>
+        ))}
       </div>
-      <ul className="mt-1 list-disc pl-5 text-[12px] space-y-0.5">
-        {exp.description.map((d, i) => (
-          <li key={i}>{d}</li>
-        ))}
-      </ul>
 
-      <h2 className="mt-5 text-[14px] font-semibold text-slate-800">Skills</h2>
-      <div className="mt-1.5 flex flex-wrap gap-1.5">
-        {P.skills.map((s) => (
-          <span key={s} className="px-2 py-0.5 text-[11px] rounded-full bg-sky-50 border border-sky-200 text-sky-800">
-            {s}
-          </span>
-        ))}
+      <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50">
+        <h2 className="text-[14px] font-semibold text-slate-800">Experience</h2>
+        <div className="text-[12px] mt-1">
+          <b className="text-slate-700">{exp.role}</b> @ {exp.company}
+        </div>
+        <ul className="mt-1 list-disc pl-5 text-[12px] space-y-0.5 text-slate-600">
+          {exp.description.map((d, i) => (
+            <li key={i}>{d}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50">
+        <h2 className="text-[14px] font-semibold text-slate-800">Skills</h2>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {P.skills.map((s) => (
+            <span key={s} className="px-2.5 py-0.5 text-[11px] rounded-full bg-sky-50 border border-sky-200 text-sky-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+              {s}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -244,8 +263,8 @@ function Projects() {
 function Feed() {
   const updates = [
     {
-      title: 'Shipped my portfolio as a Windows 7 desktop OS 🪟',
-      summary: 'Rebuilt my whole portfolio into “DharaniOS” — draggable windows, a real terminal, live GitHub READMEs and more.',
+      title: 'Shipped my portfolio as a Windows 7 desktop OS',
+      summary: 'Rebuilt my whole portfolio into DharaniOS - draggable windows, a real terminal, live GitHub READMEs and more.',
       url: SOCIAL.github,
       when: 'now',
     },

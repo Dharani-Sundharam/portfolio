@@ -9,11 +9,18 @@ type Section = 'system' | 'skills' | 'achievements'
 
 // Skill proficiencies grouped like Control-Panel "settings".
 // Levels are illustrative — tweak these numbers anytime.
+const SKILL_ICONS: Record<string, string> = {
+  Cybersecurity: '/win7/icons/control-panel.png',
+  'Embedded & IoT': '/win7/icons/computer.png',
+  'Hardware / RTL': '/win7/icons/folder.png',
+  'Software & Cloud': '/win7/icons/cmd.png',
+}
+
 const SKILL_GROUPS: { title: string; color: string; icon: string; items: [string, number][] }[] = [
   {
     title: 'Cybersecurity',
     color: '#e11d48',
-    icon: '🛡️',
+    icon: SKILL_ICONS.Cybersecurity,
     items: [
       ['Cybersecurity', 90],
       ['Network Security', 82],
@@ -23,7 +30,7 @@ const SKILL_GROUPS: { title: string; color: string; icon: string; items: [string
   {
     title: 'Embedded & IoT',
     color: '#f59e0b',
-    icon: '🔌',
+    icon: SKILL_ICONS['Embedded & IoT'],
     items: [
       ['IoT & Embedded Systems', 88],
       ['Arduino / Raspberry Pi', 90],
@@ -34,7 +41,7 @@ const SKILL_GROUPS: { title: string; color: string; icon: string; items: [string
   {
     title: 'Hardware / RTL',
     color: '#8b5cf6',
-    icon: '🧠',
+    icon: SKILL_ICONS['Hardware / RTL'],
     items: [
       ['Verilog', 80],
       ['RTL Design', 76],
@@ -44,7 +51,7 @@ const SKILL_GROUPS: { title: string; color: string; icon: string; items: [string
   {
     title: 'Software & Cloud',
     color: '#0891b2',
-    icon: '💻',
+    icon: SKILL_ICONS['Software & Cloud'],
     items: [
       ['Python', 92],
       ['C / C++', 85],
@@ -67,9 +74,9 @@ function tier(v: number): string {
 }
 
 const ACHIEVEMENTS = [
-  { icon: '🚩', title: 'Top 10 CTF Player — India', desc: 'National-level Capture-The-Flag competitions' },
-  { icon: '🌐', title: 'Top 100 Global — Hack The Box', desc: 'Offensive-security global ranking' },
-  { icon: '🏆', title: '4th / 48 — Tantrotsav Hackathon', desc: '48-hour FPGA build (Fibonacci VGA generator)' },
+  { icon: '/win7/icons/control-panel.png', title: 'Top 10 CTF Player - India', desc: 'National-level Capture-The-Flag competitions' },
+  { icon: '/win7/icons/computer.png', title: 'Top 100 Global - Hack The Box', desc: 'Offensive-security global ranking' },
+  { icon: '/win7/icons/folder.png', title: '4th / 48 - Tantrotsav Hackathon', desc: '48-hour FPGA build (Fibonacci VGA generator)' },
 ]
 
 const NAV: { id: Section; label: string }[] = [
@@ -111,16 +118,18 @@ export default function ControlPanel() {
 
       <div className="flex flex-1 min-h-0">
         {/* left nav */}
-        <nav className="w-48 shrink-0 bg-[#f3f7fc] border-r border-slate-200 p-2 text-[12px]">
-          <div className="px-1.5 pb-1 mb-1 font-semibold text-sky-800 border-b border-slate-200">
+        <nav className="w-48 shrink-0 bg-gradient-to-b from-[#f3f7fc] to-[#eaf0f6] border-r border-slate-200 p-2 text-[12px]">
+          <div className="px-1.5 pb-1 mb-1 font-semibold text-sky-800 border-b border-slate-200 flex items-center gap-1.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/win7/icons/control-panel.png" alt="" className="w-4 h-4" />
             Control Panel Home
           </div>
           {NAV.map((n) => (
             <button
               key={n.id}
               onClick={() => setSection(n.id)}
-              className={`block w-full text-left px-1.5 py-1 rounded ${
-                section === n.id ? 'bg-[#cfe5fd] text-sky-900' : 'text-slate-700 hover:bg-[#eaf3fd]'
+              className={`block w-full text-left px-1.5 py-1 rounded transition-all ${
+                section === n.id ? 'bg-[#cfe5fd] text-sky-900 font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]' : 'text-slate-700 hover:bg-[#eaf3fd]'
               }`}
             >
               {n.label}
@@ -148,24 +157,24 @@ function SystemPage() {
       </h2>
 
       {/* Windows edition */}
-      <div className="mb-4">
-        <div className="text-[12px] text-slate-500 mb-1">DharaniOS edition</div>
-        <div className="text-[16px] font-semibold">DharaniOS 7 Ultimate</div>
+      <div className="mb-4 p-3 rounded-lg bg-gradient-to-br from-sky-50 to-white border border-sky-100">
+        <div className="text-[12px] text-slate-500 mb-1 tracking-wide uppercase">DharaniOS edition</div>
+        <div className="text-[18px] font-bold text-slate-900">DharaniOS 7 Ultimate</div>
         <div className="text-[12px] text-slate-600">{P.profile.role}</div>
-        <div className="text-[12px] text-slate-500 italic mt-1">{P.profile.tagline}</div>
+        <div className="text-[12px] text-slate-500 italic mt-1 border-t border-sky-100 pt-1 mt-1">{P.profile.tagline}</div>
       </div>
 
       {/* System block */}
-      <div className="flex gap-4 border-t border-slate-200 pt-3">
+      <div className="flex gap-4 p-3 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={P.profile.avatar}
           alt={P.profile.name}
-          className="w-24 h-24 rounded object-cover border border-slate-300 shadow-sm shrink-0"
+          className="w-24 h-24 rounded-lg object-cover border-2 border-slate-200 shadow-sm shrink-0"
         />
         <dl className="text-[12px] grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 content-start">
           <dt className="text-slate-500">Name:</dt>
-          <dd className="font-medium">{P.profile.name}</dd>
+          <dd className="font-medium text-slate-800">{P.profile.name}</dd>
           <dt className="text-slate-500">Education:</dt>
           <dd>
             {P.education.map((e) => (
@@ -180,7 +189,7 @@ function SystemPage() {
           </dd>
           <dt className="text-slate-500">Email:</dt>
           <dd>
-            <a href={`mailto:${P.profile.social.email}`} className="text-sky-700 hover:underline">
+            <a href={`mailto:${P.profile.social.email}`} className="text-sky-700 hover:underline font-medium">
               {P.profile.social.email}
             </a>
           </dd>
@@ -188,8 +197,8 @@ function SystemPage() {
       </div>
 
       {/* About / bio */}
-      <div className="border-t border-slate-200 mt-3 pt-3">
-        <div className="text-[12px] text-slate-500 mb-1">About</div>
+      <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50">
+        <div className="text-[12px] text-slate-500 mb-1.5 font-medium">About</div>
         <p className="text-[13px] leading-relaxed text-slate-700">{P.profile.bio}</p>
       </div>
     </div>
@@ -215,15 +224,16 @@ function SkillsPage() {
         {SKILL_GROUPS.map((g) => (
           <section
             key={g.title}
-            className="rounded-lg border border-slate-200 overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+            className="rounded-lg border border-slate-200 overflow-hidden bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow"
           >
             <header
               className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-semibold text-white"
-              style={{ background: `linear-gradient(180deg, ${g.color} 0%, ${g.color}cc 100%)` }}
+              style={{ background: `linear-gradient(135deg, ${g.color} 0%, ${g.color}dd 100%)` }}
             >
-              <span className="text-[14px] leading-none">{g.icon}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.icon} alt="" className="w-4 h-4 brightness-200" />
               {g.title}
-              <span className="ml-auto text-[11px] font-normal text-white/85">{g.items.length} skills</span>
+              <span className="ml-auto text-[11px] font-normal text-white/80">{g.items.length} skills</span>
             </header>
             <div className="p-2.5 space-y-2">
               {g.items.map(([name, lvl]) => (
@@ -254,9 +264,10 @@ function AchievementsPage() {
         {ACHIEVEMENTS.map((a) => (
           <div
             key={a.title}
-            className="flex items-start gap-3 p-2.5 rounded border border-slate-200 bg-gradient-to-b from-white to-slate-50"
+            className="flex items-start gap-3 p-2.5 rounded-lg border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow"
           >
-            <div className="text-2xl leading-none shrink-0">{a.icon}</div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={a.icon} alt="" className="w-8 h-8 shrink-0" />
             <div>
               <div className="text-[13px] font-semibold text-slate-800">{a.title}</div>
               <div className="text-[12px] text-slate-500">{a.desc}</div>

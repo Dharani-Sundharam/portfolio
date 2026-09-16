@@ -163,8 +163,7 @@ export default function TaskbarSystem({
       {/* ── Taskbar ──────────────────────────────────────────────────────── */}
       <footer
         className="fixed bottom-0 left-0 w-full h-12 z-50 flex items-center justify-between px-2
-                   bg-sky-900/30 backdrop-blur-md border-t border-sky-400/30
-                   shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                   aero-glass-heavy"
       >
         {/* Left: Start Orb + pinned apps */}
         <div className="flex items-center gap-1">
@@ -174,10 +173,10 @@ export default function TaskbarSystem({
             {taskbarItems.map((it) => {
               const open = it.win
               const cls = !open
-                ? 'border-transparent hover:bg-white/12 hover:border-white/20' // pinned, not running
+                ? 'border-transparent hover:bg-white/12 hover:border-white/20'
                 : open.focused && !open.minimized
-                  ? 'bg-white/20 border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
-                  : `border-white/15 hover:bg-white/12 ${open.minimized ? 'bg-white/5 opacity-70' : 'bg-white/10'}`
+                  ? 'bg-white/22 border-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_12px_rgba(56,189,248,0.15)]'
+                  : `border-white/15 hover:bg-white/12 ${open.minimized ? 'bg-white/5 opacity-65' : 'bg-white/10'}`
               return (
                 <button
                   key={it.id}
@@ -222,17 +221,17 @@ export default function TaskbarSystem({
           </button>
           <button
             onClick={() => toggleTray('clock')}
-            title="There's no better time to be here than right now ✨"
+            title="Date and time"
             className={`flex flex-col items-center justify-center leading-tight px-2 h-9 rounded text-sky-50 select-none min-w-[60px] ${tray === 'clock' ? 'bg-white/15' : 'hover:bg-white/10'}`}
           >
             <span className="text-xs font-medium tabular-nums">{currentTime ? formatTime(currentTime) : ' '}</span>
             <span className="text-[10px] text-sky-100/70 tabular-nums">{currentTime ? formatDate(currentTime) : ' '}</span>
           </button>
-          {/* Aero Peek — Show desktop */}
+          {/* Aero Peek */}
           <button
             onClick={() => onShowDesktop?.()}
             title="Show desktop"
-            className="h-full w-[12px] border-l border-white/30 hover:bg-white/25"
+            className="h-full w-[12px] border-l border-white/25 hover:bg-white/25 hover:shadow-[inset_0_0_8px_rgba(255,255,255,0.1)] transition-all"
           />
         </div>
       </footer>
@@ -249,7 +248,7 @@ export default function TaskbarSystem({
             style={{ transformOrigin: 'bottom left' }}
             className="fixed bottom-12 left-0 w-[420px] max-w-[94vw] h-[550px] max-h-[calc(100vh-3.5rem)] z-50
                        rounded-t-xl shadow-2xl flex flex-col overflow-hidden
-                       bg-slate-900/40 backdrop-blur-xl border border-white/20"
+                       aero-glass-heavy"
           >
             {/* Body: split layout */}
             <div className="flex flex-1 min-h-0">
@@ -285,14 +284,14 @@ export default function TaskbarSystem({
                 </button>
               </div>
 
-              {/* Right column — user + system links (Aero) */}
-              <div className="w-[40%] flex flex-col text-sky-50 px-3 py-3">
+              {/* Right column — user + system links */}
+              <div className="w-[40%] flex flex-col text-sky-50 px-3 py-3 bg-gradient-to-b from-sky-900/30 to-sky-950/40">
                 {/* User header */}
                 <div className="flex flex-col items-center gap-2 pb-3 border-b border-white/15">
-                  <div className="w-14 h-14 rounded overflow-hidden border border-white/50 shadow-[0_2px_6px_rgba(0,0,0,0.4)]">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white/40 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
                     <AppIcon src="/profile_pic.png" className="w-full h-full !object-cover" />
                   </div>
-                  <span className="text-sm font-medium">Dharani Sundharam</span>
+                  <span className="text-sm font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">Dharani Sundharam</span>
                 </div>
 
                 {/* System links */}
@@ -304,7 +303,7 @@ export default function TaskbarSystem({
                         const prog = appId && programs.find((p) => p.id === appId)
                         if (prog) launch(prog)
                       }}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-white/10 text-left text-sky-50"
+                      className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-white/12 text-left text-sky-50 transition-colors"
                     >
                       <AppIcon src={src} className="w-5 h-5" />
                       {label}
@@ -315,16 +314,16 @@ export default function TaskbarSystem({
             </div>
 
             {/* Footer: search + power */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/50 border-t border-white/15">
+            <div className="flex items-center gap-2 px-3 py-2 bg-black/30 border-t border-white/15 backdrop-blur-sm">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
                 <input
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search programs and files"
-                  className="w-full bg-white/80 rounded-full pl-9 pr-3 py-1 text-sm text-black placeholder-gray-600
-                             outline-none focus:bg-white focus:ring-2 focus:ring-sky-400/60"
+                  className="w-full bg-white/85 rounded-full pl-9 pr-3 py-1 text-sm text-black placeholder-gray-500
+                             outline-none focus:bg-white focus:ring-2 focus:ring-sky-400/70 transition-all"
                 />
               </div>
               <button
@@ -333,7 +332,7 @@ export default function TaskbarSystem({
                   onShutDown?.()
                 }}
                 className="flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium text-sky-50
-                           bg-white/10 hover:bg-white/20 border border-white/20 transition-colors"
+                           bg-white/10 hover:bg-white/20 border border-white/20 transition-all hover:shadow-[0_0_12px_rgba(56,189,248,0.2)]"
               >
                 <Power className="w-4 h-4" />
                 Shut Down
@@ -374,8 +373,8 @@ const popAnim = {
   transition: { duration: 0.12 },
 }
 const flyoutBase =
-  'fixed bottom-[52px] right-2 z-50 rounded-md border border-slate-300/80 bg-white/95 text-slate-800 ' +
-  'shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur font-win7'
+  'fixed bottom-[52px] right-2 z-50 rounded-md border border-white/25 bg-white/90 text-slate-800 ' +
+  'shadow-[0_8px_40px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.1)] backdrop-blur-xl font-win7'
 
 function VolumeFlyout({
   value,
@@ -516,7 +515,7 @@ function StartOrb({ open, onClick }: { open: boolean; onClick: () => void }) {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       aria-label="Start"
-      className="relative grid place-items-center w-14 h-12 shrink-0"
+      className="relative grid place-items-center w-14 h-12 shrink-0 group"
     >
       {imgOk ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -525,10 +524,10 @@ function StartOrb({ open, onClick }: { open: boolean; onClick: () => void }) {
           alt="Start"
           draggable={false}
           onError={() => setImgOk(false)}
-          className={`w-12 h-12 object-contain -translate-y-[1px] select-none transition active:scale-95 ${
+          className={`w-12 h-12 object-contain -translate-y-[1px] select-none transition-all duration-200 active:scale-90 ${
             open || hover
-              ? 'drop-shadow-[0_0_12px_rgba(130,225,255,0.85)]'
-              : 'drop-shadow-[0_0_7px_rgba(56,189,248,0.4)]'
+              ? 'drop-shadow-[0_0_18px_rgba(130,225,255,0.9)] brightness-110'
+              : 'drop-shadow-[0_0_8px_rgba(56,189,248,0.35)] group-hover:drop-shadow-[0_0_14px_rgba(56,189,248,0.6)]'
           }`}
         />
       ) : (

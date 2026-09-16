@@ -172,7 +172,7 @@ function sizeFor(id: string): { w: number; h: number } {
   if (id === 'recycle') return { w: 560, h: 400 }
   if (id === 'browser') return { w: 820, h: 560 }
   if (id === 'guide') return { w: 460, h: 440 }
-  if (id === 'games') return { w: 380, h: 540 }
+  if (id === 'games') return { w: 520, h: 580 }
   if (id.startsWith('project-')) return { w: 600, h: 560 }
   if (id.startsWith('txt-')) return { w: 560, h: 420 }
   return { w: 480, h: 320 }
@@ -685,7 +685,7 @@ export default function Desktop() {
 
   return (
     <div className="fixed inset-0 overflow-hidden select-none font-win7 win7-cursor">
-      {/* ── Windows 7 wallpaper (real sprite; solid colour fallback if missing) ── */}
+      {/* ── Windows 7 wallpaper ── */}
       <div
         onPointerDown={startSel}
         onContextMenu={(e) => {
@@ -699,6 +699,9 @@ export default function Desktop() {
           backgroundPosition: 'center',
         }}
       />
+      {/* Aero glass overlay for depth */}
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-transparent to-black/10" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,189,248,0.06)_0%,transparent_60%)]" />
 
       {/* ── Desktop icons (absolute, draggable; container passes empty clicks through) ── */}
       {showIcons && (
@@ -724,10 +727,10 @@ export default function Desktop() {
                   setCtx({ x: e.clientX, y: e.clientY, items: iconMenu(d) })
                 }}
                 style={{ left: p.x, top: p.y, width: TILE_W }}
-                className={`pointer-events-auto absolute touch-none flex flex-col items-center gap-1 px-1 py-1.5 rounded outline-none border transition-colors ${
+                className={`pointer-events-auto absolute touch-none flex flex-col items-center gap-1 px-1 py-1.5 rounded outline-none transition-all duration-150 ${
                   selected
-                    ? 'border-[#cfeaff]/70 bg-[rgba(140,185,245,0.45)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25),0_2px_5px_rgba(0,0,0,0.3)]'
-                    : 'border-transparent hover:border-[#e0f2ff]/60 hover:bg-[rgba(180,212,255,0.28)]'
+                    ? 'border-[#cfeaff]/80 bg-[rgba(100,170,240,0.4)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3),0_0_12px_rgba(56,189,248,0.25),0_2px_6px_rgba(0,0,0,0.3)]'
+                    : 'border-transparent hover:border-[#e0f2ff]/50 hover:bg-[rgba(180,212,255,0.2)] hover:shadow-[0_0_8px_rgba(56,189,248,0.1)]'
                 }`}
               >
                 <AppIcon
@@ -785,7 +788,7 @@ export default function Desktop() {
       {/* ── Marquee selection box ── */}
       {sel && (sel.w > 2 || sel.h > 2) && (
         <div
-          className="fixed z-[60] pointer-events-none rounded-[1px] border border-sky-300/90 bg-sky-300/25"
+          className="fixed z-[60] pointer-events-none rounded-[2px] border border-sky-300/80 bg-sky-400/15 shadow-[inset_0_0_12px_rgba(56,189,248,0.1)]"
           style={{ left: sel.x, top: sel.y, width: sel.w, height: sel.h }}
         />
       )}

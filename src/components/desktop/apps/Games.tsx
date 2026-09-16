@@ -1,12 +1,25 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Minesweeper from './games/Minesweeper'
+import Solitaire from './games/Solitaire'
+import PurblePairs from './games/PurblePairs'
+import IframeGame from './games/IframeGame'
 
-type GameId = 'menu' | 'snake' | 'ttt'
+type GameId = 'menu' | 'snake' | 'ttt' | 'minesweeper' | 'solitaire' | 'prince' | 'minecraft' | 'purble'
 
 export default function Games() {
   const [game, setGame] = useState<GameId>('menu')
-  const title = game === 'snake' ? 'Snake' : game === 'ttt' ? 'Tic-Tac-Toe' : 'DharaniOS Arcade'
+  const titles: Record<GameId, string> = {
+    menu: 'DharaniOS Arcade',
+    snake: 'Snake',
+    ttt: 'Tic-Tac-Toe',
+    minesweeper: 'Minesweeper',
+    solitaire: 'Solitaire',
+    prince: 'Prince of Persia',
+    minecraft: 'Minecraft Classic',
+    purble: 'Purble Pairs',
+  }
 
   return (
     <div className="absolute inset-0 flex flex-col bg-[#11151c] text-slate-100 font-win7">
@@ -16,40 +29,72 @@ export default function Games() {
             ← Games
           </button>
         )}
-        <span className="font-semibold">{title}</span>
+        <span className="font-semibold">{titles[game]}</span>
       </div>
       <div className="flex-1 overflow-auto">
         {game === 'menu' && <Menu onPick={setGame} />}
         {game === 'snake' && <Snake />}
         {game === 'ttt' && <TicTacToe />}
+        {game === 'minesweeper' && <Minesweeper />}
+        {game === 'solitaire' && <Solitaire />}
+        {game === 'prince' && (
+          <IframeGame
+            url="https://princejs.com"
+            name="Prince of Persia"
+            fallbackMessage="Prince of Persia can't be embedded here. Click below to play the full HTML5 remake in a new tab — it's incredible!"
+          />
+        )}
+        {game === 'minecraft' && (
+          <IframeGame
+            url="https://classic.minecraft.net"
+            name="Minecraft Classic"
+            fallbackMessage="Minecraft Classic requires WebGL and can't be embedded. Click below to play the official free version by Mojang!"
+          />
+        )}
+        {game === 'purble' && <PurblePairs />}
       </div>
     </div>
   )
 }
 
 function Menu({ onPick }: { onPick: (g: GameId) => void }) {
-  const games: { id: GameId; emoji: string; name: string; desc: string }[] = [
-    { id: 'snake', emoji: '🐍', name: 'Snake', desc: 'Eat, grow, don’t bite yourself' },
-    { id: 'ttt', emoji: '⭕', name: 'Tic-Tac-Toe', desc: 'Beat the computer' },
+  const games: { id: GameId; icon: string; name: string; desc: string; color: string }[] = [
+    { id: 'minesweeper', icon: '💣', name: 'Minesweeper', desc: 'Classic mine-sweeping puzzle', color: '#ef4444' },
+    { id: 'solitaire', icon: '🃏', name: 'Solitaire', desc: 'Klondike card game', color: '#22c55e' },
+    { id: 'snake', icon: '🐍', name: 'Snake', desc: 'Eat, grow, don\'t bite yourself', color: '#22c55e' },
+    { id: 'ttt', icon: '❌', name: 'Tic-Tac-Toe', desc: 'Beat the computer', color: '#67e8f9' },
+    { id: 'prince', icon: '⚔️', name: 'Prince of Persia', desc: 'Classic platformer (HTML5)', color: '#f59e0b' },
+    { id: 'minecraft', icon: '⛏️', name: 'Minecraft Classic', desc: 'Official browser edition', color: '#8b5cf6' },
+    { id: 'purble', icon: '🧩', name: 'Purble Pairs', desc: 'Memory card matching', color: '#a855f7' },
   ]
   return (
-    <div className="p-4 grid grid-cols-2 gap-3">
-      {games.map((g) => (
-        <button
-          key={g.id}
-          onClick={() => onPick(g.id)}
-          className="flex flex-col items-center gap-1.5 p-4 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-sky-400/40 transition"
-        >
-          <span className="text-4xl leading-none">{g.emoji}</span>
-          <span className="text-[13px] font-semibold">{g.name}</span>
-          <span className="text-[11px] text-slate-400 text-center">{g.desc}</span>
-        </button>
-      ))}
+    <div className="p-4">
+      <div className="grid grid-cols-2 gap-2.5">
+        {games.map((g) => (
+          <button
+            key={g.id}
+            onClick={() => onPick(g.id)}
+            className="group flex flex-col items-center gap-1.5 p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.08] hover:border-sky-400/30 transition-all duration-200"
+          >
+            <span
+              className="text-3xl transition-transform group-hover:scale-110 group-hover:-translate-y-0.5"
+              style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}
+            >
+              {g.icon}
+            </span>
+            <span className="text-[12px] font-semibold text-slate-200">{g.name}</span>
+            <span className="text-[10px] text-slate-500 text-center leading-tight">{g.desc}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 text-center text-[10px] text-slate-600">
+        DharaniOS Arcade • 7 games
+      </div>
     </div>
   )
 }
 
-// ── Snake ──────────────────────────────────────────────────────────────────
+// ━━ Snake ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 type Pt = { x: number; y: number }
 const COLS = 20
 const ROWS = 15
@@ -221,16 +266,16 @@ function Snake() {
   )
 }
 
-// ── Tic-Tac-Toe ──────────────────────────────────────────────────────────────
-type Cell = null | 'X' | 'O'
+// ━━ Tic-Tac-Toe ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+type CellVal = null | 'X' | 'O'
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 
-function winnerOf(b: Cell[]): Cell {
+function winnerOf(b: CellVal[]): CellVal {
   for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]
   return null
 }
 
-function aiMove(b: Cell[]): number {
+function aiMove(b: CellVal[]): number {
   const free = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0)
   for (const i of free) {
     const t = b.slice()
@@ -249,7 +294,7 @@ function aiMove(b: Cell[]): number {
 }
 
 function TicTacToe() {
-  const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
+  const [board, setBoard] = useState<CellVal[]>(Array(9).fill(null))
   const [status, setStatus] = useState<'play' | 'win' | 'lose' | 'draw'>('play')
 
   const reset = () => {
@@ -270,7 +315,7 @@ function TicTacToe() {
   }
 
   const msg =
-    status === 'win' ? '🎉 You win!' : status === 'lose' ? '🤖 Computer wins' : status === 'draw' ? '🤝 Draw' : 'Your move (X)'
+    status === 'win' ? 'You win!' : status === 'lose' ? 'Computer wins' : status === 'draw' ? 'Draw' : 'Your move (X)'
 
   return (
     <div className="flex flex-col items-center gap-3 p-4">

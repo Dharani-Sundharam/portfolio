@@ -112,13 +112,17 @@ export default function Window({
     <div
       onMouseDown={onFocus}
       style={{ position: 'absolute', ...frameStyle, display: minimized ? 'none' : 'block' }}
-      className={`window absolute ${maximized ? '!rounded-none' : ''}
-                  ${focused ? 'active' : 'brightness-[0.98]'}
+      className={`window ${maximized ? '!rounded-none' : ''}
+                  ${focused ? 'active shadow-[0_8px_40px_rgba(0,0,0,0.5),0_0_0_1px_rgba(56,189,248,0.15)]' : 'shadow-[0_4px_20px_rgba(0,0,0,0.35)]'}
                   ${loading ? 'win7-cursor-busy' : ''}
                   ${closing ? 'animate-win-pop-out' : 'animate-win-pop-in'}`}
     >
-      {/* Title bar (drag handle) */}
-      <div className="title-bar touch-none" onPointerDown={startDrag} onDoubleClick={() => setMaximized((v) => !v)}>
+      {/* Title bar */}
+      <div
+        className={`title-bar touch-none ${focused ? 'aero-title' : 'aero-title-inactive'}`}
+        onPointerDown={startDrag}
+        onDoubleClick={() => setMaximized((v) => !v)}
+      >
         <div className="title-bar-text flex items-center gap-1.5">
           <AppIcon src={iconSrc} className="w-4 h-4 shrink-0" />
           <span className="truncate">{title}</span>
@@ -130,12 +134,19 @@ export default function Window({
         </div>
       </div>
 
+      {/* Glass shine overlay on title bar */}
+      {focused && (
+        <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/40 to-transparent animate-glass-shine" />
+      )}
+
       {/* Body */}
       <div className="window-body has-space overflow-auto relative" style={{ height: bodyHeight }}>
         {loading ? (
-          <div className="h-full w-full flex flex-col items-center justify-center gap-2.5 text-slate-600">
-            <span className="loader animate" aria-label="Loading" />
-            <span className="text-[12px] font-win7">Loading…</span>
+          <div className="h-full w-full flex flex-col items-center justify-center gap-3 text-slate-500">
+            <div className="relative w-10 h-10">
+              <span className="loader animate absolute inset-0" aria-label="Loading" />
+            </div>
+            <span className="text-[12px] font-win7 animate-win-load-pulse">Starting application...</span>
           </div>
         ) : (
           children
@@ -146,7 +157,11 @@ export default function Window({
       {!maximized && (
         <div
           onPointerDown={startResize}
-          className="absolute right-0 bottom-0 w-5 h-5 cursor-se-resize z-10 touch-none"
+          className="absolute right-0 bottom-0 w-6 h-6 cursor-se-resize z-10 touch-none
+                     before:absolute before:right-1 before:bottom-1
+                     before:w-3 before:h-3
+                     before:border-r-2 before:border-b-2
+                     before:border-slate-400/60 before:rounded-sm"
           aria-label="Resize"
         />
       )}
