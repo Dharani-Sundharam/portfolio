@@ -1,0 +1,37 @@
+# Keeps the site in step with GitHub: once a day (and on demand) it refreshes
+# src/data/github.json and commits it if anything changed. The push triggers the
+# normal Vercel deploy, so new repos appear on the site by themselves.
+name: Sync GitHub projects
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 07:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/sync-github.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: add this repo secret to have new repos written up from their README.
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- src/data/github.json; then
+            echo "No changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/github.json
+            git commit -m "chore: sync projects from GitHub"
+            git push
+          fi

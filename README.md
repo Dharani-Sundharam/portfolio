@@ -1,83 +1,61 @@
-# Interactive 3D Portfolio
+# DharaniOS — a portfolio you boot
 
-A highly interactive, visually striking personal portfolio website built with Next.js, React Three Fiber, and Tailwind CSS. The core experience features a fully rendered 3D motherboard where scrolling seamlessly navigates the camera through various hardware component sections.
+Dharani Sundharam's portfolio, built as a working Windows 7 desktop in the browser. It starts with a BIOS POST screen, plays the boot animation, and lands on a desktop where every app is a part of the portfolio.
 
-## Overview
+## What's inside
 
-This project takes a novel approach to web portfolios by embedding a 3D WebGL scene directly within the browser. Viewers fly through a motherboard environment, exploring different sections (About, Skills, Projects, Experience) stylized as physical hardware components such as CPU sockets, RAM modules, and NVMe drives. 
+| App | What it shows |
+| --- | --- |
+| **Projects** | A folder per project. Each opens a window with photos, a writeup and the live README fetched from GitHub. |
+| **Control Panel (Skills)** | Skills by domain, background and achievements. |
+| **Dharani_CV.pdf** | The résumé in a PDF viewer; right-click the icon to download it. |
+| **Command Prompt** | A shell with real commands: `help`, `projects`, `open speleo`, `neofetch`. Tab completes. |
+| **Internet** | A small browser with About, Projects and Feed pages. |
+| **Computer / Recycle Bin / Notepad / Games** | File explorer, a few jokes, a text editor, and Minesweeper, Solitaire, Snake and more. |
 
-## Key Features
+The desktop itself works too: drag and marquee-select icons, right-click for context menus, create folders and text documents (they are saved in the browser), search apps and projects from the Start menu, and shut down.
 
-* **3D WebGL Integration:** Uses Three.js and React Three Fiber to render a real-time, interactive motherboard environment that reacts to user interactions.
-* **Cinematic Scroll Navigation:** Viewers navigate by scrolling, driving a custom keyframe camera rig for smooth, cinematic transitions between points of interest.
-* **Hardware-Themed UI:** Custom overlay panels (`CpuPanel`, `RamPanel`, etc.) gracefully slide into view as the camera settles on their targeted 3D locations.
-* **Responsive Architecture:** Auto-detects device constraints and screen sizes, delivering an elegant and fast 2D fallback (`MobileView`) for mobile devices to maximize performance.
-* **Dynamic Lighting:** Real-time point lights activate and synchronize their glow with the current active section for a more immersive feel.
+## Stack
 
-## Built With
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, [7.css](https://khang-nd.github.io/7.css/) for the window chrome, Framer Motion, and react-markdown for the GitHub READMEs.
 
-* [![Next.js][Next.js]][Next-url]
-* [![React][React.js]][React-url]
-* [![TypeScript][TypeScript]][TypeScript-url]
-* [![Three.js][Three.js]][Three-url]
-* [![Tailwind CSS][Tailwind.css]][Tailwind-url]
-* [![Framer Motion][FramerMotion]][FramerMotion-url]
-* [![GSAP][GSAP]][GSAP-url]
-
-## Getting Started
-
-### Prerequisites
-
-Ensure you have Node.js (v18+) and your preferred package manager (npm, yarn, pnpm) installed.
-
-### Installation
-
-1. Clone this repository.
-2. Install the necessary dependencies:
+## Run it
 
 ```bash
 npm install
+npm run dev      # http://localhost:3000 — full boot sequence
+                 # http://localhost:3000/os — straight to the desktop
+npm run build
 ```
 
-### Local Development
+Node version is pinned in `.node-version`. The site is deployed on Vercel, which builds on every push.
 
-Start the local development server:
+## Where things live
 
-```bash
-npm run dev
-```
+- `src/data/portfolio.json`, `src/data/projects.json` — all the content. Edit these to update the site.
+- `src/app/page.tsx` — the BIOS → boot → login → desktop sequence, plus a hidden plain-HTML copy of the content for search engines and screen readers.
+- `src/components/desktop/Desktop.tsx` — window manager, desktop icons, context menus.
+- `src/components/desktop/TaskbarSystem.tsx` — taskbar, Start menu, system tray.
+- `src/components/desktop/apps/` — one file per app.
+- `public/win7/` — icons, wallpaper, sounds and boot video (sources listed in `public/win7/ASSETS.md`).
 
-Navigate to `http://localhost:3000` to view the 3D desktop site. 
-Resize your browser window below 1024px to test the responsive 2D mobile layout.
+## Projects update themselves
 
-## Codebase Structure
+`scripts/sync-github.mjs` reads the public repos from GitHub into `src/data/github.json`. It runs before every build and once a day from `.github/workflows/sync.yml`, which commits the file when something changed and so triggers a deploy.
 
-* `/src/app` - Contains the primary Next.js application logic, including the desktop/mobile conditional renderer.
-* `/src/components` - Houses isolated React components like the `InteractiveBoard` (3D scene root), `MobileView`, and overlay UI panels.
-* `/src/data` - Contains the raw data populating the site content (`portfolio.json`, `projects.json`, `sections.ts`).
-* `/src/lib` - Stores custom scripts handling scroll progression arithmetic, tweening, and viewport snap navigation.
-* `/public` - Stores static WebGL assets, including the core `motherboard.glb` file.
+- A new public repo appears on the site on its own, using its GitHub description and topics. Its README shows in the README tab.
+- Add the topic `hide` to a repo to keep it off the site.
+- For photos and a longer writeup, add an entry to `src/data/projects.json` whose `url` is the repo. Dates still come from GitHub.
+- With a `GROQ_API_KEY` repository secret, new repos get a short writeup generated from their README. Read these before relying on them.
 
-## Performance Modeling
+## Phone
 
-To maintain 60FPS in standard web environments, the scene and assets are carefully optimized. When replacing models or adding logic inside `InteractiveBoard`, be mindful of draw calls and avoid unnecessarily recalculating layout geometries on unmemoized frames.
+A touch device held upright gets a Windows Phone 7 style start screen (`src/components/phone/PhoneOS.tsx`) with the same content. Sideways, it boots the desktop. Add `?view=phone` to the address to preview it on a computer.
 
-## License
+## Assistant
 
-This is an open source look at my personal portfolio codebase. Feel free to explore the code to learn my approach to React Three Fiber integration and cinematic keyframe camera setups.
+The Messenger app is a chat assistant that answers questions about the portfolio, using Groq through `src/app/api/chat/route.ts`. It is hidden until the `GROQ_API_KEY` environment variable is set on Vercel (redeploy after adding it). Locally, put the key in `.env.local`. `GROQ_MODEL` optionally picks the model.
 
-<!-- MARKDOWN LINKS & IMAGES -->
-[Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
-[Next-url]: https://nextjs.org/
-[React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[React-url]: https://reactjs.org/
-[TypeScript]: https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white
-[TypeScript-url]: https://www.typescriptlang.org/
-[Three.js]: https://img.shields.io/badge/Three.js-black?style=for-the-badge&logo=three.js&logoColor=white
-[Three-url]: https://threejs.org/
-[Tailwind.css]: https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white
-[Tailwind-url]: https://tailwindcss.com/
-[FramerMotion]: https://img.shields.io/badge/Framer_Motion-white?style=for-the-badge&logo=framer&logoColor=black
-[FramerMotion-url]: https://www.framer.com/motion/
-[GSAP]: https://img.shields.io/badge/GSAP-88CE02?style=for-the-badge&logo=greensock&logoColor=white
-[GSAP-url]: https://gsap.com/
+## Adding a project by hand
+
+Add an entry to `src/data/projects.json` and drop its images in `public/images/projects/`. It then appears in the Projects folder, the Start menu search, the terminal and the browser page. If `url` points at a public GitHub repo, the README tab loads it automatically.

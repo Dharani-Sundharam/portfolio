@@ -5,7 +5,7 @@ import TaskbarSystem, { AppIcon, type Program } from '@/components/desktop/Taskb
 import Window from '@/components/desktop/Window'
 import ContextMenu, { type MenuItem } from '@/components/desktop/ContextMenu'
 import ShutdownScreen, { type PowerPhase } from '@/components/desktop/ShutdownScreen'
-import projectsData from '@/data/projects.json'
+import { PROJECTS } from '@/data/allProjects'
 import { ProjectsFolder, ProjectDetail, type Project } from '@/components/desktop/apps/ProjectsApp'
 import Terminal from '@/components/desktop/apps/Terminal'
 import ControlPanel from '@/components/desktop/apps/ControlPanel'
@@ -16,8 +16,9 @@ import Browser from '@/components/desktop/apps/Browser'
 import Guide from '@/components/desktop/apps/Guide'
 import Notepad from '@/components/desktop/apps/Notepad'
 import Games from '@/components/desktop/apps/Games'
+import Messenger from '@/components/desktop/apps/Messenger'
+import { agentEnabled } from '@/lib/agent'
 
-const PROJECTS = (projectsData as { projects: Project[] }).projects
 
 // External shortcuts (GitHub / LinkedIn / Mail desktop icons).
 const SOCIAL = {
@@ -51,6 +52,7 @@ const APP_META: Record<string, { name: string; icon: string; type: Program['type
   browser: { name: 'Internet', icon: '/win7/icons/internet-explorer.png', type: 'app' },
   guide: { name: 'Read Me — Start Here', icon: '/win7/icons/txt.png', type: 'document' },
   games: { name: 'Games', icon: '/win7/icons/games.svg', type: 'app' },
+  messenger: { name: 'Windows Live Messenger', icon: '/win7/icons/messenger.svg', type: 'app' },
 }
 
 // Short placeholder body per program — replaced by real apps later.
@@ -89,6 +91,10 @@ type DesktopIcon = { id: string; label: string; src: string; kind: IconKind; onO
 type UserItem = { id: string; label: string; kind: 'folder' | 'txt' }
 
 const FOLDER_ICON = '/win7/icons/folder.png'
+
+// localStorage keys — files a visitor creates survive a reload.
+const ITEMS_KEY = 'dharanios:desktop-items'
+const NOTE_KEY = (id: string) => `dharanios:note:${id}`
 const TXT_ICON = '/win7/icons/txt.png'
 
 // ── Icon tile geometry (used for layout + marquee hit-testing) ──
@@ -173,6 +179,7 @@ function sizeFor(id: string): { w: number; h: number } {
   if (id === 'browser') return { w: 820, h: 560 }
   if (id === 'guide') return { w: 460, h: 440 }
   if (id === 'games') return { w: 520, h: 580 }
+  if (id === 'messenger') return { w: 420, h: 480 }
   if (id.startsWith('project-')) return { w: 600, h: 560 }
   if (id.startsWith('txt-')) return { w: 560, h: 420 }
   return { w: 480, h: 320 }
@@ -245,11 +252,13 @@ export default function Desktop() {
     if (p.id === 'resume') return <PdfViewer src="/resume.pdf" />
     if (p.id === 'computer') return <FileExplorer onOpenApp={openApp} onOpenUrl={openUrl} />
     if (p.id === 'recycle') return <RecycleBin />
-    if (p.id === 'terminal') return <Terminal onExit={() => close('terminal')} />
-    if (p.id === 'control-panel') return <ControlPanel />
+    if (p.id === 'terminal')
+      return <Terminal onExit={() => close('terminal')} onOpenApp={openApp} onOpenProject={openProject} />
+    if (p.id === 'control-panel') return <ControlPanel onOpenProject={openProject} />
     if (p.id === 'browser') return <Browser />
     if (p.id === 'guide') return <Guide />
     if (p.id === 'games') return <Games />
+    if (p.id === 'messenger') return <Messenger />
     if (p.id.startsWith('folder-')) {
       return (
         <div className="absolute inset-0 flex items-center justify-center text-[12px] text-slate-500 font-win7">
@@ -258,7 +267,7 @@ export default function Desktop() {
       )
     }
     if (p.id.startsWith('txt-')) {
-      return <Notepad fileName={p.name} onExit={() => close(p.id)} />
+      return <Notepad fileName={p.name} storageKey={NOTE_KEY(p.id)} onExit={() => close(p.id)} />
     }
     return <p className="font-win7-mono text-[13px] text-slate-700">{bodyFor(p)}</p>
   }
@@ -306,6 +315,28 @@ export default function Desktop() {
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null)
   const [refreshTick, setRefreshTick] = useState(0) // bumping it redraws the icon layer
   const nextItemId = useRef(1)
+  const itemsLoaded = useRef(false)
+
+  // Save first, load second: on mount the save is a no-op until the load has run.
+  useEffect(() => {
+    if (!itemsLoaded.current) return
+    try {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(userItems))
+    } catch {}
+  }, [userItems])
+
+  // Load saved folders / text documents after mount (keeps SSR markup identical).
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ITEMS_KEY) ?? '[]') as UserItem[]
+      if (Array.isArray(saved) && saved.length > 0) {
+        const nums = saved.map((u) => Number(u.id.split('-')[1]) || 0)
+        nextItemId.current = Math.max(...nums) + 1
+        setUserItems(saved)
+      }
+    } catch {}
+    itemsLoaded.current = true
+  }, [])
 
   // ── Desktop shortcuts (defaults + user items) ──
   const desktopIcons: DesktopIcon[] = useMemo(
@@ -320,6 +351,9 @@ export default function Desktop() {
       { id: 'linkedin', label: 'LinkedIn', src: '/win7/icons/linkedin.png', kind: 'system' as const, onOpen: () => openUrl(SOCIAL.linkedin) },
       { id: 'mail', label: 'Mail', src: '/images/google.png', kind: 'system' as const, onOpen: () => openUrl(SOCIAL.mail) },
       { id: 'games', label: 'Games', src: '/win7/icons/games.svg', kind: 'system' as const, onOpen: () => openApp('games') },
+      ...(agentEnabled
+        ? [{ id: 'messenger', label: 'Messenger', src: '/win7/icons/messenger.svg', kind: 'system' as const, onOpen: () => openApp('messenger') }]
+        : []),
       { id: 'recycle', label: 'Recycle Bin', src: '/win7/icons/recycle-empty.png', kind: 'system' as const, onOpen: () => openApp('recycle') },
       ...userItems.map((u) => {
         const icon = u.kind === 'folder' ? FOLDER_ICON : TXT_ICON
@@ -578,6 +612,9 @@ export default function Desktop() {
     const ids = new Set(idList.filter((id) => id.startsWith('folder-') || id.startsWith('txt-')))
     if (ids.size === 0) return
     setUserItems((prev) => prev.filter((u) => !ids.has(u.id)))
+    try {
+      ids.forEach((id) => localStorage.removeItem(NOTE_KEY(id)))
+    } catch {}
     setWins((cur) => cur.filter((w) => !ids.has(w.id)))
     setOrder((o) => o.filter((x) => !ids.has(x)))
     setIconPos((prev) => {

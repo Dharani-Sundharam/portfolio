@@ -2,75 +2,40 @@
 
 import { useState } from 'react'
 import portfolio from '@/data/portfolio.json'
+import { PROJECTS, type Project } from '@/data/allProjects'
 
 const P = portfolio as typeof portfolio
 
 type Section = 'system' | 'skills' | 'achievements'
 
-// Skill proficiencies grouped like Control-Panel "settings".
-// Levels are illustrative — tweak these numbers anytime.
-const SKILL_ICONS: Record<string, string> = {
-  Cybersecurity: '/win7/icons/control-panel.png',
-  'Embedded & IoT': '/win7/icons/computer.png',
-  'Hardware / RTL': '/win7/icons/folder.png',
-  'Software & Cloud': '/win7/icons/cmd.png',
-}
-
-const SKILL_GROUPS: { title: string; color: string; icon: string; items: [string, number][] }[] = [
-  {
-    title: 'Cybersecurity',
-    color: '#e11d48',
-    icon: SKILL_ICONS.Cybersecurity,
-    items: [
-      ['Cybersecurity', 90],
-      ['Network Security', 82],
-      ['Penetration Testing', 85],
-    ],
-  },
-  {
-    title: 'Embedded & IoT',
-    color: '#f59e0b',
-    icon: SKILL_ICONS['Embedded & IoT'],
-    items: [
-      ['IoT & Embedded Systems', 88],
-      ['Arduino / Raspberry Pi', 90],
-      ['STM32', 75],
-      ['PCB Designing', 78],
-    ],
-  },
-  {
-    title: 'Hardware / RTL',
-    color: '#8b5cf6',
-    icon: SKILL_ICONS['Hardware / RTL'],
-    items: [
-      ['Verilog', 80],
-      ['RTL Design', 76],
-      ['Fusion 360', 72],
-    ],
-  },
-  {
-    title: 'Software & Cloud',
-    color: '#0891b2',
-    icon: SKILL_ICONS['Software & Cloud'],
-    items: [
-      ['Python', 92],
-      ['C / C++', 85],
-      ['Java', 70],
-      ['React / Next.js', 75],
-      ['Computer Vision (OpenCV)', 78],
-      ['AWS Cloud', 70],
-      ['Docker', 68],
-      ['Linux', 85],
-    ],
-  },
+// Each skill is matched against the tech lists of the projects, so the page
+// shows where a skill was actually used instead of a self-assigned score.
+const SKILLS: { name: string; area: string; match: string[] }[] = [
+  { name: 'Verilog / RTL design', area: 'Digital design', match: ['verilog', 'rtl', 'vhdl'] },
+  { name: 'FPGA', area: 'Digital design', match: ['fpga', 'zynq', 'vivado', 'gowin', 'tang nano'] },
+  { name: 'Embedded C / C++', area: 'Embedded', match: ['c++', 'c/c++', 'c / c++', 'esp32', 'stm32'] },
+  { name: 'ESP32 / STM32', area: 'Embedded', match: ['esp32', 'esp-now', 'stm32'] },
+  { name: 'Raspberry Pi / Arduino', area: 'Embedded', match: ['raspberry', 'arduino'] },
+  { name: 'DSP and audio', area: 'Embedded', match: ['dsp', 'i2s', 'audio'] },
+  { name: 'PCB and circuit design', area: 'Hardware', match: ['pcb', 'circuit', 'analog'] },
+  { name: 'Fusion 360 / CAD', area: 'Hardware', match: ['fusion', 'cad'] },
+  { name: 'ROS', area: 'Robotics', match: ['ros'] },
+  { name: 'LiDAR and SLAM', area: 'Robotics', match: ['lidar', 'slam', 'sensor fusion'] },
+  { name: 'Computer vision / ML', area: 'Robotics', match: ['mobilenet', 'opencv', 'vision', 'ov2640'] },
+  { name: 'Python', area: 'Software', match: ['python', 'flask'] },
+  { name: 'React / Next.js / TypeScript', area: 'Software', match: ['react', 'next', 'typescript'] },
+  { name: 'Java', area: 'Software', match: ['java'] },
+  { name: 'Linux, Docker, AWS', area: 'Software', match: ['linux', 'docker', 'aws'] },
+  { name: 'Penetration testing / CTF', area: 'Security', match: ['ctf', 'pentest', 'security'] },
+  { name: 'Network security', area: 'Security', match: ['network security'] },
 ]
 
-const SKILL_COUNT = SKILL_GROUPS.reduce((n, g) => n + g.items.length, 0)
-function tier(v: number): string {
-  if (v >= 88) return 'Expert'
-  if (v >= 80) return 'Advanced'
-  if (v >= 72) return 'Proficient'
-  return 'Intermediate'
+// Whole-token match so "java" doesn't hit JavaScript and "ros" doesn't hit "microsoft".
+function usedIn(match: string[]): Project[] {
+  return PROJECTS.filter((p) => {
+    const tokens = [p.language, ...p.tech].map((t) => t.toLowerCase())
+    return match.some((m) => tokens.some((t) => t === m || t.split(/[\s/,()-]+/).includes(m) || (m.length > 4 && t.includes(m))))
+  })
 }
 
 const ACHIEVEMENTS = [
@@ -85,24 +50,7 @@ const NAV: { id: Section; label: string }[] = [
   { id: 'achievements', label: 'Achievements' },
 ]
 
-function Bar({ value, color }: { value: number; color: string }) {
-  return (
-    <div className="flex-1 h-[14px] rounded-full bg-slate-200/80 border border-slate-300/80 overflow-hidden shadow-[inset_0_1px_1px_rgba(0,0,0,0.08)]">
-      <div
-        className="relative h-full rounded-full transition-[width] duration-700 ease-out"
-        style={{
-          width: `${value}%`,
-          background: `linear-gradient(180deg, ${color}dd 0%, ${color} 55%, ${color}cc 100%)`,
-        }}
-      >
-        {/* glossy sheen */}
-        <span className="absolute inset-x-0 top-0 h-1/2 rounded-t-full bg-white/35" />
-      </div>
-    </div>
-  )
-}
-
-export default function ControlPanel() {
+export default function ControlPanel({ onOpenProject }: { onOpenProject?: (p: Project) => void }) {
   const [section, setSection] = useState<Section>('skills')
   const here = NAV.find((n) => n.id === section)?.label ?? ''
 
@@ -125,22 +73,24 @@ export default function ControlPanel() {
             Control Panel Home
           </div>
           {NAV.map((n) => (
-            <button
+            <a
               key={n.id}
+              tabIndex={0}
               onClick={() => setSection(n.id)}
-              className={`block w-full text-left px-1.5 py-1 rounded transition-all ${
-                section === n.id ? 'bg-[#cfe5fd] text-sky-900 font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]' : 'text-slate-700 hover:bg-[#eaf3fd]'
+              onKeyDown={(e) => e.key === 'Enter' && setSection(n.id)}
+              className={`block px-1.5 py-1 cursor-pointer hover:underline ${
+                section === n.id ? 'text-black font-semibold' : 'text-[#0066cc]'
               }`}
             >
               {n.label}
-            </button>
+            </a>
           ))}
         </nav>
 
         {/* main content */}
         <div className="flex-1 overflow-auto p-4">
           {section === 'system' && <SystemPage />}
-          {section === 'skills' && <SkillsPage />}
+          {section === 'skills' && <SkillsPage onOpenProject={onOpenProject} />}
           {section === 'achievements' && <AchievementsPage />}
         </div>
       </div>
@@ -205,53 +155,52 @@ function SystemPage() {
   )
 }
 
-function SkillsPage() {
+function SkillsPage({ onOpenProject }: { onOpenProject?: (p: Project) => void }) {
+  const th = 'text-left font-normal px-2 py-[3px] border-r border-[#e3e7ec] text-[#4c607a]'
   return (
     <div>
-      <div className="flex items-end justify-between mb-4">
-        <div>
-          <h2 className="text-[15px] text-sky-800 font-medium">Abilities</h2>
-          <p className="text-[12px] text-slate-500">Proficiency across the stack — by domain.</p>
-        </div>
-        <div className="text-right text-[11px] text-slate-500">
-          <span className="text-[20px] font-semibold text-slate-700 tabular-nums">{SKILL_COUNT}</span> skills
-          <br />
-          across {SKILL_GROUPS.length} domains
-        </div>
-      </div>
+      <h2 className="text-[16px] text-[#1e395b] mb-0.5">Abilities</h2>
+      <p className="text-[12px] text-[#444] mb-3">
+        What I work with, and the projects where each one was used. Click a project to open it.
+      </p>
 
-      <div className="grid grid-cols-1 gap-3">
-        {SKILL_GROUPS.map((g) => (
-          <section
-            key={g.title}
-            className="rounded-lg border border-slate-200 overflow-hidden bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow"
-          >
-            <header
-              className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-semibold text-white"
-              style={{ background: `linear-gradient(135deg, ${g.color} 0%, ${g.color}dd 100%)` }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={g.icon} alt="" className="w-4 h-4 brightness-200" />
-              {g.title}
-              <span className="ml-auto text-[11px] font-normal text-white/80">{g.items.length} skills</span>
-            </header>
-            <div className="p-2.5 space-y-2">
-              {g.items.map(([name, lvl]) => (
-                <div key={name} className="flex items-center gap-2.5">
-                  <span className="w-44 shrink-0 text-[12px] text-slate-700">{name}</span>
-                  <Bar value={lvl} color={g.color} />
-                  <span
-                    className="w-[68px] shrink-0 text-right text-[10px] font-medium tabular-nums"
-                    style={{ color: g.color }}
-                  >
-                    {tier(lvl)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      <table className="w-full border-collapse text-[12px] table-fixed">
+        <thead>
+          <tr className="bg-gradient-to-b from-white to-[#f2f4f7] border-y border-[#d5dbe3]">
+            <th className={th}>Name</th>
+            <th className={th}>Area</th>
+            <th className={`${th} border-r-0`}>Used in</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SKILLS.map((s) => {
+            const projects = usedIn(s.match)
+            return (
+              <tr key={s.name} className="align-top hover:bg-[#e8f2fd]">
+                <td className="px-2 py-[5px] whitespace-nowrap">{s.name}</td>
+                <td className="px-2 py-[5px] whitespace-nowrap text-[#6d6d6d]">{s.area}</td>
+                <td className="px-2 py-[5px] whitespace-normal">
+                  {projects.length === 0 && <span className="text-[#6d6d6d]">No public project yet</span>}
+                  {projects.map((p, i) => (
+                    <span key={p.id}>
+                      {i > 0 && ', '}
+                      <a
+                                  tabIndex={0}
+                        onClick={() => onOpenProject?.(p)}
+                        onKeyDown={(e) => e.key === 'Enter' && onOpenProject?.(p)}
+                        className="text-[#0066cc] cursor-pointer hover:underline"
+                      >
+                        {p.name}
+                      </a>
+                    </span>
+                  ))}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="mt-2 text-[11px] text-[#6d6d6d]">{SKILLS.length} items</p>
     </div>
   )
 }
