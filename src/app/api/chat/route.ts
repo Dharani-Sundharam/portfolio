@@ -41,7 +41,8 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 const reply = (status: number, body: { reply?: string; error?: string }) => Response.json(body, { status })
 
 export async function POST(request: Request) {
-  const key = process.env.GROQ_API_KEY
+  // Tolerate a key pasted with stray spaces or quotes around it.
+  const key = process.env.GROQ_API_KEY?.trim().replace(/^["']|["']$/g, '')
   if (!key) return reply(503, { error: 'The assistant is not set up yet.' })
 
   // Only the site's own pages may call this.
@@ -81,12 +82,25 @@ export async function POST(request: Request) {
       }),
     })
     if (res.status === 429) return reply(429, { error: 'The assistant is busy right now. Try again in a minute.' })
-    if (!res.ok) return reply(502, { error: 'The assistant is unavailable right now.' })
+    if (!res.ok) {
+      // Shows up in Vercel → Logs, with Groq's own explanation.
+      console.error(`Groq ${res.status}: ${(await res.text()).slice(0, 500)}`)
+      const why =
+        res.status === 401
+          ? 'Groq rejected the API key.'
+          : res.status === 404 || res.status === 400
+            ? 'Groq rejected the request (check the model name).'
+            : res.status === 413
+              ? 'The request is too large for this Groq plan.'
+              : `Groq returned an error (${res.status}).`
+      return reply(502, { error: `The assistant is unavailable right now. ${why}` })
+    }
     const data = await res.json()
     const text = data?.choices?.[0]?.message?.content
     if (typeof text !== 'string') return reply(502, { error: 'The assistant is unavailable right now.' })
     return reply(200, { reply: text.trim() })
-  } catch {
-    return reply(502, { error: 'The assistant is unavailable right now.' })
+  } catch (err) {
+    console.error('Groq request failed:', err)
+    return reply(502, { error: 'The assistant is unavailable right now. Groq could not be reached.' })
   }
 }
