@@ -2,11 +2,9 @@
 
 import { useState } from 'react'
 import portfolio from '@/data/portfolio.json'
-import projectsData from '@/data/projects.json'
-import type { Project } from '@/components/desktop/apps/ProjectsApp'
+import { PROJECTS, formatUpdated } from '@/data/allProjects'
 
 const P = portfolio as typeof portfolio
-const PROJECTS = (projectsData as { projects: Project[] }).projects
 const SOCIAL = P.profile.social
 
 type Page = 'home' | 'about' | 'projects' | 'feed'
@@ -243,7 +241,7 @@ function Projects() {
             </div>
             <p className="mt-1 text-[12px] text-slate-600">{p.description}</p>
             <div className="mt-1.5 flex items-center gap-2">
-              <span className="text-[10px] text-slate-400">{p.language} · ★ {p.stars}</span>
+              <span className="text-[10px] text-slate-400">{[p.language, p.updated && `updated ${formatUpdated(p.updated)}`].filter(Boolean).join(' · ')}</span>
               {p.url && (
                 <button
                   onClick={() => openExternal(p.url)}
@@ -261,21 +259,21 @@ function Projects() {
 }
 
 function Feed() {
-  const updates = [
-    {
-      title: 'Shipped my portfolio as a Windows 7 desktop OS',
-      summary: 'Rebuilt my whole portfolio into DharaniOS - draggable windows, a real terminal, live GitHub READMEs and more.',
-      url: SOCIAL.github,
-      when: 'now',
-    },
-    ...P.posts.map((p, i) => ({ ...p, when: ['2w', '1mo', '3mo'][i] ?? 'recently' })),
-  ]
+  // Real activity: the projects I pushed to most recently, dated by GitHub.
+  const updates = PROJECTS.filter((p) => p.updated && p.url)
+    .slice(0, 8)
+    .map((p) => ({
+      title: `Pushed to ${p.name}`,
+      summary: p.description,
+      url: p.url.replace(/\.git$/, ''),
+      when: formatUpdated(p.updated),
+    }))
   return (
     <div className="max-w-xl mx-auto p-5">
       <div className="flex items-center justify-between mb-3">
-        <h1 className="text-[18px] font-bold text-slate-800">My Feed</h1>
+        <h1 className="text-[18px] font-bold text-slate-800">Recent activity</h1>
         <button onClick={() => openExternal(SOCIAL.linkedin)} className="text-[12px] text-sky-700 hover:underline">
-          See more on LinkedIn →
+          LinkedIn →
         </button>
       </div>
 
@@ -289,13 +287,14 @@ function Feed() {
                 <div className="text-[12px] font-semibold text-slate-800">{P.profile.name}</div>
                 <div className="text-[10px] text-slate-400">Electronics &amp; Communication Engineer · {u.when}</div>
               </div>
-              <span className="ml-auto text-[#0a66c2] text-[16px] font-bold">in</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/win7/icons/github.png" alt="" className="ml-auto w-5 h-5" />
             </header>
             <h3 className="mt-2 text-[13px] font-semibold text-slate-800">{u.title}</h3>
             <p className="mt-0.5 text-[12px] text-slate-600 leading-snug">{u.summary}</p>
             <div className="mt-2 pt-2 border-t border-slate-100">
               <button onClick={() => openExternal(u.url)} className="text-[11px] text-[#0a66c2] hover:underline font-medium">
-                👍 View update
+                View repository
               </button>
             </div>
           </article>

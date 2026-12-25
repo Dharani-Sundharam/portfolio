@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Item = { label?: string; onClick?: () => void; sep?: boolean; check?: boolean }
 
@@ -20,10 +20,12 @@ function downloadText(fileName: string, text: string) {
 export default function Notepad({
   initialText = '',
   fileName = 'Untitled.txt',
+  storageKey,
   onExit,
 }: {
   initialText?: string
   fileName?: string
+  storageKey?: string // when set, the text autosaves to localStorage under this key
   onExit?: () => void
 }) {
   const taRef = useRef<HTMLTextAreaElement>(null)
@@ -33,6 +35,22 @@ export default function Notepad({
   const [name, setName] = useState(fileName)
 
   const ta = () => taRef.current
+
+  // Restore the autosaved text for this document (private mode etc. → ignore).
+  useEffect(() => {
+    if (!storageKey) return
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved !== null && taRef.current) taRef.current.value = saved
+    } catch {}
+  }, [storageKey])
+
+  const persist = () => {
+    if (!storageKey) return
+    try {
+      localStorage.setItem(storageKey, taRef.current?.value ?? '')
+    } catch {}
+  }
   const focus = () => ta()?.focus()
 
   const insertAtCursor = (text: string) => {
@@ -142,6 +160,8 @@ export default function Notepad({
       <textarea
         ref={taRef}
         defaultValue={initialText}
+        onInput={persist}
+        onBlur={persist}
         spellCheck={false}
         wrap={wrap ? 'soft' : 'off'}
         style={{ whiteSpace: wrap ? 'pre-wrap' : 'pre' }}

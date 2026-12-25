@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import portfolio from '@/data/portfolio.json'
-import projectsData from '@/data/projects.json'
+import { PROJECTS } from '@/data/allProjects'
 import type { Project } from '@/components/desktop/apps/ProjectsApp'
 
-const PROJECTS = (projectsData as { projects: Project[] }).projects
 const P = portfolio as typeof portfolio
 const SOCIAL = P.profile.social
 const PROMPT = 'C:\\Users\\Dharani>'
@@ -33,7 +32,37 @@ function columns(items: string[], per = 3): string[] {
   return rows
 }
 
-export default function Terminal({ onExit }: { onExit?: () => void }) {
+// `open <name>` targets → app ids understood by Desktop.openApp.
+const APPS: Record<string, string> = {
+  projects: 'projects',
+  skills: 'control-panel',
+  control: 'control-panel',
+  resume: 'resume',
+  cv: 'resume',
+  browser: 'browser',
+  internet: 'browser',
+  games: 'games',
+  computer: 'computer',
+  explorer: 'computer',
+  readme: 'guide',
+  guide: 'guide',
+  recycle: 'recycle',
+}
+
+const COMMANDS = [
+  'help', 'about', 'whoami', 'skills', 'projects', 'project', 'open', 'experience', 'education',
+  'ctf', 'resume', 'github', 'linkedin', 'contact', 'neofetch', 'echo', 'date', 'history', 'clear', 'exit',
+]
+
+export default function Terminal({
+  onExit,
+  onOpenApp,
+  onOpenProject,
+}: {
+  onExit?: () => void
+  onOpenApp?: (id: string) => void
+  onOpenProject?: (p: Project) => void
+}) {
   const [lines, setLines] = useState<Line[]>(BANNER)
   const [input, setInput] = useState('')
   const [history, setHistory] = useState<string[]>([])
@@ -55,6 +84,7 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
       { text: '  skills          my tech stack' },
       { text: '  projects        list my projects' },
       { text: '  project <name>  details of one project' },
+      { text: '  open <name>     open an app or project window' },
       { text: '  experience      work experience' },
       { text: '  education       my education' },
       { text: '  ctf             CTF / Hack The Box' },
@@ -65,6 +95,9 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
       { text: '  neofetch        system info' },
       { text: '  echo <text>     print text' },
       { text: '  date            current date & time' },
+      { text: '  history         commands you have run' },
+      { text: '', },
+      { text: 'Tab completes commands, Up/Down recalls history.', tone: 'dim' },
       { text: '  clear           clear the screen' },
       { text: '  exit            close the terminal' },
     ],
@@ -147,9 +180,35 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
           { text: '# Top 100 Global on Hack The Box' },
         ]
         break
+      case 'open':
+      case 'start': {
+        const q = args.join(' ').toLowerCase()
+        const appId = APPS[q]
+        const proj = q
+          ? PROJECTS.find((x) => x.name.toLowerCase().includes(q) || x.title.toLowerCase().includes(q))
+          : undefined
+        if (appId && onOpenApp) {
+          onOpenApp(appId)
+          out = [{ text: `Starting ${q}…`, tone: 'dim' }]
+        } else if (proj && onOpenProject) {
+          onOpenProject(proj)
+          out = [{ text: `Opening ${proj.name}…`, tone: 'dim' }]
+        } else {
+          out = [
+            { text: q ? `Nothing to open called "${q}".` : 'usage: open <name>', tone: 'warn' },
+            { text: 'apps: ' + [...new Set(Object.keys(APPS))].join(', '), tone: 'dim' },
+            { text: "or any project name, e.g. 'open speleo'", tone: 'dim' },
+          ]
+        }
+        break
+      }
+      case 'history':
+        out = history.map((h, i) => ({ text: `  ${String(i + 1).padStart(3)}  ${h}` }))
+        break
       case 'resume':
       case 'cv':
-        openUrl('/resume.pdf')
+        if (onOpenApp) onOpenApp('resume')
+        else openUrl('/resume.pdf')
         out = [{ text: 'Opening Dharani_CV.pdf…', tone: 'dim' }]
         break
       case 'github':
@@ -211,6 +270,13 @@ export default function Terminal({ onExit }: { onExit?: () => void }) {
       setHIdx(null)
       setInput('')
       run(v)
+    } else if (e.key === 'Tab') {
+      e.preventDefault()
+      const v = input.toLowerCase()
+      if (!v || v.includes(' ')) return
+      const hits = COMMANDS.filter((c) => c.startsWith(v))
+      if (hits.length === 1) setInput(hits[0] + ' ')
+      else if (hits.length > 1) setLines((prev) => [...prev, { text: hits.join('  '), tone: 'dim' }])
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       if (history.length === 0) return

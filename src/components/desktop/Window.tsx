@@ -46,14 +46,20 @@ export default function Window({
     return () => clearTimeout(t)
   }, [])
 
-  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null)
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; w: number } | null>(null)
   const resizeRef = useRef<{ sx: number; sy: number; ow: number; oh: number } | null>(null)
 
   // ── Dragging ──
   const onDragMove = useCallback((e: PointerEvent) => {
     const d = dragRef.current
     if (!d) return
-    setPos({ x: d.ox + (e.clientX - d.sx), y: Math.max(0, d.oy + (e.clientY - d.sy)) })
+    // Keep part of the title bar reachable so a window can't be lost off-screen.
+    const maxX = window.innerWidth - 80
+    const maxY = window.innerHeight - TASKBAR_H - 32
+    setPos({
+      x: Math.min(maxX, Math.max(80 - d.w, d.ox + (e.clientX - d.sx))),
+      y: Math.min(maxY, Math.max(0, d.oy + (e.clientY - d.sy))),
+    })
   }, [])
   const onDragEnd = useCallback(() => {
     dragRef.current = null
@@ -63,7 +69,7 @@ export default function Window({
   const startDrag = (e: React.PointerEvent) => {
     if (maximized) return
     onFocus()
-    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y }
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, w: size.w }
     window.addEventListener('pointermove', onDragMove)
     window.addEventListener('pointerup', onDragEnd)
   }

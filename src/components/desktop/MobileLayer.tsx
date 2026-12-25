@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react'
 
-// On touch devices the OS shows a fake desktop cursor that follows your finger,
-// plus a "rotate to landscape" gate in portrait. Both no-op on real pointers.
+// On touch devices the desktop shows a fake cursor that follows your finger.
+// (Portrait phones never get here: page.tsx gives them the phone UI instead.)
 export default function MobileLayer() {
   return (
     <>
       <VirtualCursor />
-      <RotateGate />
     </>
   )
 }
@@ -48,34 +47,6 @@ function VirtualCursor() {
           strokeLinejoin="round"
         />
       </svg>
-    </div>
-  )
-}
-
-// Full-screen "please rotate" prompt shown only on touch + portrait.
-function RotateGate() {
-  const [portrait, setPortrait] = useState(false)
-
-  useEffect(() => {
-    if (!isCoarse()) return
-    const check = () => setPortrait(window.innerHeight > window.innerWidth)
-    check()
-    window.addEventListener('resize', check)
-    window.addEventListener('orientationchange', check)
-    return () => {
-      window.removeEventListener('resize', check)
-      window.removeEventListener('orientationchange', check)
-    }
-  }, [])
-
-  if (!portrait) return null
-  return (
-    <div className="fixed inset-0 z-[10001] flex flex-col items-center justify-center gap-5 px-8 text-center bg-[#0a1a3a] text-white font-win7">
-      <div className="text-6xl animate-[rotate-device_1.8s_ease-in-out_infinite]">📱</div>
-      <div className="text-lg font-semibold">Please rotate your device</div>
-      <p className="max-w-xs text-sm text-white/70">
-        DharaniOS runs in landscape — turn your phone sideways for the full desktop experience.
-      </p>
     </div>
   )
 }

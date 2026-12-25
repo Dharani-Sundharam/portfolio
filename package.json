@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "sync": "node scripts/sync-github.mjs",
+    "prebuild": "node scripts/sync-github.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

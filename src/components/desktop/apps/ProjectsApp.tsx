@@ -5,22 +5,9 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 
-// One project record from src/data/projects.json.
-export type Project = {
-  id: number
-  name: string
-  title: string
-  description: string
-  detail: string
-  tech: string[]
-  color: string
-  meta: string
-  image?: string
-  images?: string[]
-  url: string
-  stars: number
-  language: string
-}
+import { formatUpdated, type Project } from '@/data/allProjects'
+
+export type { Project }
 
 const FOLDER = '/win7/icons/folder.png'
 const GITHUB = '/win7/icons/github.png'
@@ -172,7 +159,8 @@ function Presentation({ project }: { project: Project }) {
       {/* title scrim */}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pt-8 pb-3 pointer-events-none">
         <div className="text-[10px] text-white/60 tracking-wide">
-          {project.meta}  ·  {project.language}  ·  {project.stars} stars
+          {project.meta}  ·  {project.language}
+          {project.updated ? `  ·  updated ${formatUpdated(project.updated)}` : ''}
         </div>
         <h2 className="text-[15px] font-bold text-white leading-tight mt-0.5">{project.title}</h2>
       </div>

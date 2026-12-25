@@ -14,8 +14,20 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Dharani Sundharam - Portfolio",
-  description: "Electronics and Communication Engineer | IoT · Embedded · Cybersecurity",
+  title: "Dharani Sundharam — FPGA, Embedded & Security Engineer",
+  description:
+    "Portfolio of Dharani Sundharam, an Electronics and Communication engineer building FPGA video pipelines, ROS robots, embedded DSP hardware and secure IoT systems. Presented as a working Windows 7 desktop.",
+  keywords: [
+    "Dharani Sundharam", "portfolio", "FPGA", "Verilog", "embedded systems", "IoT", "ROS", "cybersecurity", "CTF",
+  ],
+  authors: [{ name: "Dharani Sundharam", url: "https://github.com/Dharani-Sundharam" }],
+  openGraph: {
+    type: "website",
+    title: "Dharani Sundharam — FPGA, Embedded & Security Engineer",
+    description:
+      "A portfolio you boot: FPGA video pipelines, ROS robots, embedded DSP and secure IoT, inside a working Windows 7 desktop.",
+    siteName: "DharaniOS",
+  },
   icons: {
     icon: '/images/DS logo.png',
     apple: '/images/DS logo.png',

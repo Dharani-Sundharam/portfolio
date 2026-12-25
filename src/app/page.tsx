@@ -5,6 +5,9 @@ import BiosScreen from '@/components/desktop/BiosScreen'
 import LoginScreen from '@/components/desktop/LoginScreen'
 import Desktop from '@/components/desktop/Desktop'
 import MobileLayer from '@/components/desktop/MobileLayer'
+import PhoneOS from '@/components/phone/PhoneOS'
+import portfolio from '@/data/portfolio.json'
+import { PROJECTS } from '@/data/allProjects'
 
 type Phase = 'bios' | 'booting' | 'login' | 'desktop'
 
@@ -12,6 +15,19 @@ export default function Home() {
   const [phase, setPhase] = useState<Phase>('bios')
   const rootRef = useRef<HTMLDivElement>(null)
   const chimeRef = useRef<HTMLAudioElement | null>(null)
+
+  // Touch device held upright → phone UI. Unknown (null) until mounted, so the
+  // static HTML and the first client render agree.
+  const [phone, setPhone] = useState<boolean | null>(null)
+  useEffect(() => {
+    // `?view=phone` forces the phone UI, for previewing it on a computer.
+    const forced = new URLSearchParams(window.location.search).get('view') === 'phone'
+    const check = () =>
+      setPhone(forced || (window.matchMedia('(pointer: coarse)').matches && window.innerHeight > window.innerWidth))
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
 
   // Fired from the BIOS "press any key" — the one user gesture that lets us
   // (a) go fullscreen and (b) preload the startup chime for later playback.
@@ -39,14 +55,101 @@ export default function Home() {
   // Boot video finished → reveal the login screen.
   const onBootEnd = useCallback(() => setPhase('login'), [])
 
+  // The intro is ~20s. Esc (or the Skip button) jumps straight to the desktop.
+  useEffect(() => {
+    if (phase !== 'booting' && phase !== 'login') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPhase('desktop')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase])
+
+  if (phone) {
+    return (
+      <main className="fixed inset-0 overflow-hidden bg-black">
+        <PhoneOS />
+        <PlainSummary />
+      </main>
+    )
+  }
+
   return (
     <main ref={rootRef} className="fixed inset-0 overflow-hidden bg-black font-win7 win7-cursor">
+      {phone === null && <div className="fixed inset-0 z-[9998] bg-black" />}
       {phase === 'bios' && <BiosScreen onProceed={startBoot} />}
       {phase === 'booting' && <BootVideo onEnd={onBootEnd} />}
       {phase === 'login' && <LoginScreen onLogin={() => setPhase('desktop')} />}
       {phase === 'desktop' && <Desktop />}
+      {phase !== 'desktop' && (
+        <button
+          onClick={() => setPhase('desktop')}
+          className="fixed bottom-4 right-4 z-[9999] px-3 py-1.5 rounded border border-white/25 bg-black/40
+                     text-[12px] text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+        >
+          Skip intro{phase !== 'bios' ? ' (Esc)' : ''} →
+        </button>
+      )}
       <MobileLayer />
+      <PlainSummary />
     </main>
+  )
+}
+
+// The desktop only exists after the boot sequence runs in a browser, so the
+// same content is also rendered as plain, visually-hidden HTML. It ships in the
+// prerendered page for search engines, link previews and screen readers.
+function PlainSummary() {
+  const { profile, experience, education, skills } = portfolio
+  return (
+    <section className="sr-only">
+      <h1>
+        {profile.name} — {profile.role}
+      </h1>
+      <p>{profile.tagline}</p>
+      <p>{profile.bio}</p>
+      <h2>Projects</h2>
+      <ul>
+        {PROJECTS.map((p) => (
+          <li key={p.id}>
+            <h3>{p.title}</h3>
+            <p>
+              {p.description} {p.detail}
+            </p>
+            <p>{p.tech.join(', ')}</p>
+            {p.url && <a href={p.url}>{p.name} on GitHub</a>}
+          </li>
+        ))}
+      </ul>
+      <h2>Experience</h2>
+      {experience.map((e) => (
+        <div key={e.id}>
+          <h3>
+            {e.role}, {e.company}
+          </h3>
+          <ul>
+            {e.description.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <h2>Education</h2>
+      <ul>
+        {education.map((e) => (
+          <li key={e.id}>
+            {e.degree}, {e.school} ({e.date})
+          </li>
+        ))}
+      </ul>
+      <h2>Skills</h2>
+      <p>{skills.join(', ')}</p>
+      <h2>Contact</h2>
+      <a href={`mailto:${profile.social.email}`}>{profile.social.email}</a>
+      <a href={profile.social.github}>GitHub</a>
+      <a href={profile.social.linkedin}>LinkedIn</a>
+      <a href="/resume.pdf">Résumé (PDF)</a>
+    </section>
   )
 }
 
